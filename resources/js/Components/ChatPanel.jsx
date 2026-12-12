@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Card, Text, TextField, Button, Scrollable, BlockStack } from '@shopify/polaris';
 import { sendChat } from '@/lib/api';
 import { echo } from '@/lib/echo';
+import { CHAT_POLL_INTERVAL_MS, realtimeMode } from '@/lib/realtime';
 
 // Per-order encrypted chat (D7/D19). Messages are encrypted server-side at rest.
 export function ChatPanel({ orderId, messages = [] }) {
@@ -32,6 +33,17 @@ export function ChatPanel({ orderId, messages = [] }) {
 
     return () => echo.leave(`orders.${orderId}`);
   }, [orderId, load]);
+
+  // Mock Reverb: without a websocket server, poll while the tab is visible.
+  useEffect(() => {
+    if (realtimeMode(Boolean(echo)) === 'echo') return undefined;
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') load();
+    }, CHAT_POLL_INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [load]);
 
   async function handleSend() {
     if (!body.trim()) return;

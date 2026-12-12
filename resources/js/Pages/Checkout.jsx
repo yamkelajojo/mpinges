@@ -11,7 +11,7 @@ import {
 } from '@shopify/polaris';
 import { checkout } from '@/lib/api';
 
-export default function Checkout({ addresses = [], stripeConfigured = false, cart }) {
+export default function Checkout({ addresses = [], paymentDriver = 'mock', cart }) {
   const [addressId, setAddressId] = useState(addresses[0]?.id ?? '');
   const [guestEmail, setGuestEmail] = useState('');
   const [guestName, setGuestName] = useState('');
@@ -45,10 +45,10 @@ export default function Checkout({ addresses = [], stripeConfigured = false, car
   return (
     <Page title="Checkout" backAction={{ content: 'Cart', url: '/cart' }}>
       <BlockStack gap="400">
-        {!stripeConfigured && (
+        {paymentDriver !== 'stripe' && (
           <Banner tone="info">
-            Stripe is not configured locally. Your order will be created as pending and can be
-            marked paid from the admin area or by a Stripe webhook once keys are set.
+            Payments are running in local mock mode: your order is marked paid immediately so
+            refunds and fulfilment can be tested without Stripe keys.
           </Banner>
         )}
 
@@ -93,7 +93,7 @@ export default function Checkout({ addresses = [], stripeConfigured = false, car
               Total: R {(subtotal + shipping).toFixed(2)}
             </Text>
             <Button variant="primary" onClick={submit} disabled={items.length === 0}>
-              {stripeConfigured ? 'Pay with Stripe' : 'Place order'}
+              {paymentDriver === 'stripe' ? 'Pay with Stripe' : 'Place order (mock payment)'}
             </Button>
           </BlockStack>
         </Card>

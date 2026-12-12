@@ -1,6 +1,6 @@
 # Mpinge's Fashion Boutique — Build Plan
 
-> **Status:** IMPLEMENTED MVP (storefront, cart, checkout, orders, delivery adapter, encrypted chat, disputes, notifications, role-scoped admin). See §18 for the implementation update.
+> **Status:** IMPLEMENTED MVP (storefront, cart, checkout, mock/real payments, orders, delivery adapter, geocoding, encrypted chat with polling fallback, dispute refunds, notifications, role-scoped admin). See §18 for the implementation update.
 > **Method:** Matt Pocock `grill-me` / `grilling` interview — rounds of the *frontier*, each question with a recommended answer (`➡️`). The doc is updated live as decisions are settled.
 > **Reference material cloned into this repo:**
 > - `skills/mattpocock/` — Matt Pocock skills (incl. `grill-me`, `grilling`, `grill-with-docs`).
@@ -137,9 +137,11 @@ Extended boutique model:
 
 ---
 
-## 10. Disputes (placeholder)
+## 10. Disputes
 
-- `Dispute` entity + minimal UI (open / review / resolved) so the surface exists; full workflow deferred.
+- `Dispute` entity with customer open → seller review → resolved, and an admin disputes centre.
+- Resolutions are real: full refund, partial refund (guarded by the remaining paid amount), or rejection. Refund amount/reference are stored on the dispute and the order payment.
+- Refunds go through the `PaymentGateway` seam (Stripe when configured, local mock otherwise).
 
 ---
 
@@ -185,7 +187,7 @@ Extended boutique model:
 | **D18** | Order tracking / delivery UX | Status timeline (Polaris Steps) + OSM map + PEP reference | ✅ Round 3 |
 | **D19** | Chat UX (per order) | In-order thread + message center; encrypted; pre-ship Qs + post-order | ✅ Round 3 |
 | **D20** | Admin (Seller) & Supervisor flows | **One Polaris admin, role-scoped nav**; Seller full; Supervisor limited to orders/delivery/chat (no payouts/settings/staff) | ✅ Round 4 |
-| **D21** | Disputes UX | **Per-order dispute → Seller resolves** (refund/partial/reject); Open→Review→Resolved; placeholder now | ✅ Round 4 |
+| **D21** | Disputes UX | **Per-order dispute → Seller resolves** (refund/partial/reject); Open→Review→Resolved; refunds recorded on payment | ✅ Round 4 |
 | **D22** | Notifications | **Email + in-app (Reverb)**, per-event, for order/payment/ship/deliver/chat/dispute | ✅ Round 4 |
 | **D23** | Testing strategy (tests-first) | **Test suite authored as source** (9 Pest backend + 4 Vitest frontend, mapped to §16); build to pass | ✅ Green (backend 29 passed, frontend 8 passed) |
 
@@ -280,25 +282,25 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - **Runnable Laravel 11 app:** bootstrap, config, providers, storage, public entrypoint, Inertia root view, Vite manifest.
 - **Domain:** products/variants, carts/items, orders/items, deliveries, payments, encrypted chat messages, disputes, in-app notifications.
 - **Storefront:** home, shop, product detail, cart, guest/account checkout, confirmation, account orders, order detail with timeline/map/chat/disputes.
-- **Admin:** dashboard, role-scoped nav, orders, delivery, chat, catalog (product + first variant), payout/settings/staff placeholders.
+- **Admin:** dashboard, role-scoped nav, orders, delivery, chat, disputes (refund/partial/reject), catalog (product + first variant), payout/settings/staff placeholders.
 - **Auth/RBAC:** login, register, logout, Spatie roles (`customer`, `supervisor`, `seller`, `developer`), server-side route gates.
-- **Payments:** Stripe Checkout session when keys exist; signed webhook handling; manual seller reconciliation for local development.
-- **Delivery:** adapter interface, `MockAdapter` status progression, `PepAdapter` placeholder, manual tracking update.
-- **Chat:** AES-256-GCM at rest, per-order thread, private-channel broadcast event, Echo/Reverb client subscription, and channel authorization.
+- **Payments:** Stripe Checkout when keys + SDK exist; signed webhook handling; a local mock gateway that completes checkout and refunds without credentials; `STRIPE_MOCK` override.
+- **Delivery:** adapter interface, `MockAdapter` status progression, `PepAdapter` placeholder, manual tracking update. PEP/Pax is out of scope by product decision.
+- **Geocoding:** `Geocoder` seam with a deterministic offline mock and OpenStreetMap Nominatim; saved and checkout addresses are geocoded when coordinates are missing.
+- **Disputes:** open → review → resolved, with full refund, partial refund (remaining-balance guard), or rejection; refund reference and amount recorded on the payment; seller/developer-only resolution.
+- **Chat:** AES-256-GCM at rest, per-order thread, private-channel broadcast event, Echo/Reverb client subscription, channel authorization, and polling fallback when Reverb is not configured.
 - **Notifications:** in-app rows plus email on order status changes.
 - **Design:** Polaris 13.9.5 + semantic-token brand overrides, `#DA1884` applied subtly, Josefin Sans, no bold.
 
 ### Verified
-- `php artisan test` → **29 passed (54 assertions)**.
-- `npm run test:run` → **8 passed (4 files)**.
+- `php artisan test` → **47 passed (120 assertions)**.
+- `npm run test:run` → **10 passed (5 files)**.
 - `npm run build` → production bundle succeeds.
 - `php artisan migrate:fresh --seed` → all migrations + demo data.
-- Headless Chrome E2E → storefront, product, cart, checkout, Stripe webhook, seller fulfilment, supervisor 403 on catalog.
+- Headless Chrome E2E → storefront, mock checkout (paid), geocoded delivery, customer dispute, seller full refund, supervisor read-only disputes.
 
 ### Still open
-- Real PEP/Pax API integration (blocked until API details are available).
+- Real Stripe and Reverb credentials/servers for production; the mock gateway and polling fallback cover local development.
 - True end-to-end chat encryption (currently at-rest encryption + TLS; E2E is optional per D7).
 - Polaris font-weight ≤400 override is token-level only; audit all components.
-- Full dispute workflow (refund/partial/reject actions beyond status/resolution fields).
-- Reverb runtime requires a running websocket server plus `REVERB_*` / `VITE_REVERB_*` keys; the client and private-channel auth are wired.
-- Playwright suite committed to the repo (the E2E run was an external verification script).
+- Playwright suite committed to the repo (the E2E runs were external verification scripts).

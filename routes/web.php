@@ -4,6 +4,7 @@ use App\Http\Controllers\Account\OrderController as AccountOrderController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DisputeController as AdminDisputeController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -26,6 +27,7 @@ Route::get('/cart', [StorefrontController::class, 'cart'])->name('cart');
 Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/checkout/mock/{order}', [CheckoutController::class, 'mockPay'])->name('checkout.mock');
 
 /*
 |--------------------------------------------------------------------------
@@ -74,6 +76,7 @@ Route::middleware(['auth', 'role:seller|supervisor|developer'])->prefix('admin')
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/delivery', [AdminOrderController::class, 'delivery'])->name('delivery.index');
     Route::get('/chat', [AdminOrderController::class, 'chat'])->name('chat.index');
+    Route::get('/disputes', [AdminDisputeController::class, 'index'])->name('disputes.index');
 
     // Seller/developer-only surfaces (supervisor is blocked here).
     Route::middleware('role:seller|developer')->group(function () {

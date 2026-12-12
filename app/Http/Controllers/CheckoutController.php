@@ -8,6 +8,9 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\ProductVariant;
+use App\Services\Geocoding\GeocoderManager;
+use App\Services\OrderService;
+use App\Services\Payments\GatewayManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +22,7 @@ class CheckoutController extends Controller
 {
     // Streamlined checkout (D16): cart -> address -> order (pending) -> payment.
     // Stripe confirms asynchronously via the webhook, which marks the order paid.
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request, GatewayManager $gateways, GeocoderManager $geocoders): JsonResponse|RedirectResponse
     {
         $user = $request->user();
 
@@ -42,13 +45,28 @@ class CheckoutController extends Controller
             abort(422, 'Cart is empty.');
         }
 
-        $order = DB::transaction(function () use ($cart, $user, $data) {
+        $order = DB::transaction(function () use ($cart, $user, $data, $geocoders) {
             $subtotal = $cart->items->sum(fn ($item) => $item->quantity * (float) $item->unit_price);
             $shipping = $subtotal >= 1000 ? 0.0 : 99.0;
 
-            $address = isset($data['address_id'])
-                ? Address::findOrFail($data['address_id'])
-                : Address::create([
+            if (isset($data['address_id'])) {
+                $address = Address::findOrFail($data['address_id']);
+
+                // Old saved addresses may predate geocoding.
+                if ($address->lat === null || $address->lng === null) {
+                    $coords = $geocoders->coordinatesFor(
+                        $address->line1, $address->city, $address->state, $address->postal, $address->country,
+                    );
+                    if ($coords) {
+                        $address->update($coords->toArray());
+                    }
+                }
+            } else {
+                $coords = $geocoders->coordinatesFor(
+                    $data['line1'], $data['city'], $data['state'] ?? null, $data['postal'] ?? null, $data['country'],
+                );
+
+                $address = Address::create([
                     'user_id' => $user?->id,
                     'line1' => $data['line1'],
                     'line2' => $data['line2'] ?? null,
@@ -56,7 +74,10 @@ class CheckoutController extends Controller
                     'state' => $data['state'] ?? null,
                     'postal' => $data['postal'] ?? null,
                     'country' => $data['country'],
+                    'lat' => $coords?->lat,
+                    'lng' => $coords?->lng,
                 ]);
+            }
 
             $order = Order::create([
                 'customer_id' => $user?->id,
@@ -101,7 +122,13 @@ class CheckoutController extends Controller
             return $order;
         });
 
-        $checkoutUrl = $this->stripeCheckoutUrl($order);
+        // Stripe when configured, otherwise the local mock gateway. Both
+        // return a hosted-checkout URL; the mock one completes payment on this
+        // machine so the order/refund lifecycle is fully exercisable offline.
+        $session = $gateways->gateway()->createCheckout($order);
+        $order->payment?->update(['stripe_id' => $session->reference]);
+
+        session(['last_order_id' => $order->id]);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -110,15 +137,30 @@ class CheckoutController extends Controller
                 'subtotal' => $order->subtotal,
                 'shipping' => $order->shipping,
                 'total' => $order->total,
-                'checkout_url' => $checkoutUrl,
+                'checkout_url' => $session->url,
+                'payment_provider' => $session->provider,
             ], 201);
         }
 
-        session(['last_order_id' => $order->id]);
+        return redirect()->away($session->url);
+    }
 
-        if ($checkoutUrl) {
-            return redirect()->away($checkoutUrl);
+    // Mock Stripe checkout: only reachable in mock mode, and only for the
+    // customer who owns the order or the session that just created it.
+    public function mockPay(Request $request, Order $order, OrderService $orders, GatewayManager $gateways): RedirectResponse
+    {
+        abort_unless($gateways->isMock(), 404);
+
+        $allowed = ($request->user() && $request->user()->id === $order->customer_id)
+            || $request->session()->get('last_order_id') === $order->id;
+
+        abort_unless($allowed, 403);
+
+        if ($order->status === 'pending') {
+            $orders->markPaid($order);
         }
+
+        $order->payment?->update(['status' => 'paid']);
 
         return redirect()->route('checkout.success', $order);
     }
@@ -146,34 +188,4 @@ class CheckoutController extends Controller
         return Cart::where('session_id', $request->session()->getId())->firstOrFail();
     }
 
-    private function stripeCheckoutUrl(Order $order): ?string
-    {
-        $secret = config('services.stripe.secret');
-
-        if (! $secret || ! class_exists(\Stripe\Checkout\Session::class)) {
-            return null;
-        }
-
-        \Stripe\Stripe::setApiKey($secret);
-
-        $session = \Stripe\Checkout\Session::create([
-            'mode' => 'payment',
-            'success_url' => route('checkout.success', $order).'?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('checkout'),
-            'customer_email' => $order->guest_email ?: $order->customer?->email,
-            'line_items' => [[
-                'quantity' => 1,
-                'price_data' => [
-                    'currency' => 'zar',
-                    'unit_amount' => (int) round($order->total * 100),
-                    'product_data' => ['name' => "Mpinge order #{$order->id}"],
-                ],
-            ]],
-            'metadata' => ['order_id' => (string) $order->id],
-        ]);
-
-        $order->payment?->update(['stripe_id' => $session->id]);
-
-        return $session->url;
-    }
 }

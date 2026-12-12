@@ -10,11 +10,12 @@ class Payment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'order_id', 'stripe_id', 'amount', 'status', 'method',
+        'order_id', 'stripe_id', 'amount', 'status', 'method', 'refunded_amount', 'refund_reference',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'refunded_amount' => 'decimal:2',
     ];
 
     public function order()

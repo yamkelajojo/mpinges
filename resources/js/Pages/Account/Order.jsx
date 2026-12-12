@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Page, Card, Link, Text, BlockStack, TextField, Button, Badge, List } from '@shopify/polaris';
+import { Page, Card, Link, Text, BlockStack, TextField, Button, Badge, List, InlineStack } from '@shopify/polaris';
 import { router } from '@inertiajs/react';
 import { OrderTimeline } from '@/Components/OrderTimeline';
 import { DeliveryMap } from '@/Components/DeliveryMap';
@@ -55,7 +55,19 @@ export default function Order({ order, chatMessages = [] }) {
               <List>
                 {order.disputes.map((d) => (
                   <List.Item key={d.id}>
-                    {d.reason} <Badge>{d.status}</Badge>
+                    <BlockStack gap="100">
+                      <InlineStack gap="200">
+                        <Text as="span">{d.reason}</Text>
+                        <Badge>{d.status}</Badge>
+                        {d.resolution && <Badge tone={d.resolution === 'reject' ? 'critical' : 'success'}>{d.resolution}</Badge>}
+                      </InlineStack>
+                      {d.refund_amount && (
+                        <Text as="p" tone="subdued">
+                          Refunded R {Number(d.refund_amount).toFixed(2)} · reference {d.refund_reference}
+                        </Text>
+                      )}
+                      {d.resolution_note && <Text as="p" tone="subdued">{d.resolution_note}</Text>}
+                    </BlockStack>
                   </List.Item>
                 ))}
               </List>

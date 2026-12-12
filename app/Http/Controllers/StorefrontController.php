@@ -73,7 +73,7 @@ class StorefrontController extends Controller
         return Inertia::render('Checkout', [
             'cart' => $cart?->load('items.variant.product'),
             'addresses' => $request->user()?->addresses ?? [],
-            'stripeConfigured' => (bool) config('services.stripe.secret'),
+            'paymentDriver' => app(\App\Services\Payments\GatewayManager::class)->defaultDriver(),
         ]);
     }
 

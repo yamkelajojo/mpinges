@@ -81,3 +81,18 @@ export function updateDelivery(orderId: number, payload: { status?: string; refe
     body: JSON.stringify(payload),
   });
 }
+
+export function resolveDispute(
+  disputeId: number,
+  payload: {
+    status: 'review' | 'resolved';
+    resolution?: 'refund' | 'partial' | 'reject';
+    refund_amount?: number;
+    note?: string;
+  },
+) {
+  return api(`/api/disputes/${disputeId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}

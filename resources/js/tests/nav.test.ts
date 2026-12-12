@@ -1,9 +1,9 @@
 import { adminNavFor, canAccessPayouts } from '@/lib/nav';
 
-test('supervisor sees only orders / delivery / chat', () => {
+test('supervisor sees only orders / delivery / chat / disputes', () => {
   const labels = adminNavFor('supervisor').map((n) => n.label);
 
-  expect(labels).toEqual(['Orders', 'Delivery', 'Chat']);
+  expect(labels).toEqual(['Orders', 'Delivery', 'Chat', 'Disputes']);
   expect(canAccessPayouts('supervisor')).toBe(false);
 });
 

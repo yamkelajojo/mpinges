@@ -28,6 +28,8 @@ return [
         'key' => env('STRIPE_KEY'),
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        // Force the local mock even when real keys are present.
+        'mock' => (bool) env('STRIPE_MOCK', false),
     ],
 
     'slack' => [

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Dispute;
 use App\Models\Order;
+use App\Services\Disputes\DisputeService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -30,23 +31,33 @@ class DisputeController extends Controller
         return response()->json(['dispute' => $dispute], 201);
     }
 
-    // Seller/developer moves open -> review -> resolved with a resolution (D21).
-    public function update(Request $request, Dispute $dispute): JsonResponse
+    // Seller/developer moves open -> review -> resolved (D21). Refunds and
+    // partial refunds actually call the payment gateway.
+    public function update(Request $request, Dispute $dispute, DisputeService $disputes): JsonResponse
     {
         $this->authorize('resolve', $dispute);
 
         $data = $request->validate([
             'status' => ['required', 'in:review,resolved'],
-            'resolution' => ['nullable', 'in:refund,partial,reject'],
-            'note' => ['nullable', 'string'],
+            'resolution' => ['nullable', 'in:refund,partial,reject', 'required_if:status,resolved'],
+            'refund_amount' => ['nullable', 'numeric', 'min:0.01', 'required_if:resolution,partial'],
+            'note' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        if ($data['status'] === 'resolved' && empty($data['resolution'])) {
-            return response()->json(['error' => 'A resolution is required to resolve a dispute.'], 422);
+        if ($data['status'] === 'review') {
+            $dispute = $disputes->review($dispute, $data['note'] ?? null);
+        } else {
+            $dispute = $disputes->resolve(
+                $dispute,
+                $request->user(),
+                $data['resolution'],
+                isset($data['refund_amount']) ? (float) $data['refund_amount'] : null,
+                $data['note'] ?? null,
+            );
         }
 
-        $dispute->update($data);
-
-        return response()->json(['dispute' => $dispute->fresh()]);
+        return response()->json([
+            'dispute' => $dispute->load('order.payment', 'resolvedBy:id,name'),
+        ]);
     }
 }

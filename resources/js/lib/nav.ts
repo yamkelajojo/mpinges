@@ -12,6 +12,7 @@ export function adminNavFor(role: Role): NavItem[] {
     { label: 'Orders', href: '/admin/orders' },
     { label: 'Delivery', href: '/admin/delivery' },
     { label: 'Chat', href: '/admin/chat' },
+    { label: 'Disputes', href: '/admin/disputes' },
   ];
 
   if (role === 'supervisor') {

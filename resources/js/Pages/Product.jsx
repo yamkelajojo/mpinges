@@ -4,6 +4,7 @@ import { router } from '@inertiajs/react';
 import { VariantPicker } from '@/Components/VariantPicker';
 import { ProductCard } from '@/Components/ProductCard';
 import { addToCart } from '@/lib/api';
+import { productImage } from '@/lib/images';
 import { useCart } from '@/store/cart';
 
 export default function Product({ product, related = [] }) {
@@ -17,7 +18,7 @@ export default function Product({ product, related = [] }) {
       <BlockStack gap="500">
         <Card>
           <BlockStack gap="300">
-            <Thumbnail source={product.images?.[0] ?? ''} alt={product.title} size="large" />
+            <Thumbnail source={productImage(product)} alt={product.title} size="large" />
             <Text as="p" variant="bodyLg">
               {product.description}
             </Text>

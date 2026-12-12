@@ -82,6 +82,12 @@ Route::middleware(['auth', 'role:seller|supervisor|developer'])->prefix('admin')
     Route::middleware('role:seller|developer')->group(function () {
         Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
         Route::post('/catalog', [CatalogController::class, 'store'])->name('catalog.store');
+        Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
+        Route::patch('/catalog/{product}', [CatalogController::class, 'update'])->name('catalog.update');
+        Route::delete('/catalog/{product}', [CatalogController::class, 'archive'])->name('catalog.destroy');
+        Route::post('/catalog/{product}/variants', [CatalogController::class, 'storeVariant'])->name('catalog.variants.store');
+        Route::patch('/catalog/{product}/variants/{variant}', [CatalogController::class, 'updateVariant'])->name('catalog.variants.update');
+        Route::delete('/catalog/{product}/variants/{variant}', [CatalogController::class, 'destroyVariant'])->name('catalog.variants.destroy');
 
         Route::get('/payouts', fn () => Inertia::render('Admin/Placeholder', ['section' => 'Payouts']))->name('payouts');
         Route::get('/settings', fn () => Inertia::render('Admin/Placeholder', ['section' => 'Settings']))->name('settings');

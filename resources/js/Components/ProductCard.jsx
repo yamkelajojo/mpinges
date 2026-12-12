@@ -3,6 +3,7 @@ import { Card, Text, Button, Thumbnail, BlockStack, InlineStack, Badge } from '@
 import { Link, router } from '@inertiajs/react';
 import { addToCart } from '@/lib/api';
 import { useCart } from '@/store/cart';
+import { productImage } from '@/lib/images';
 
 // Storefront product tile (D15). Clicking adds to the cart (Zustand for
 // instant UI + server for persistence).
@@ -17,7 +18,7 @@ export function ProductCard({ product, variant }) {
   return (
     <Card>
       <BlockStack gap="300">
-        <Thumbnail source={product.images?.[0] ?? ''} alt={product.title} size="large" />
+        <Thumbnail source={productImage(product)} alt={product.title} size="large" />
         <Text as="h2" variant="headingMd">
           {product.title}
         </Text>

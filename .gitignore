@@ -1,0 +1,44 @@
+# Dependencies
+/node_modules
+/vendor
+
+# Build / caches
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/framework/cache/*.php
+/storage/framework/sessions/*.php
+/storage/framework/views/*.php
+/bootstrap/cache/*.php
+.php-cs-fixer.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+
+# Local database
+/database/*.sqlite
+/database/*.sqlite-journal
+
+# Agent scratch / ledgers
+/.superpowers
+
+# Environment
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+/.idea
+/.vscode
+
+# Test / coverage output
+/coverage
+
+# Large reference clones kept on disk for close reference (re-clone if needed):
+#   git clone --depth 1 https://github.com/mattpocock/skills.git skills/mattpocock
+#   git clone --depth 1 https://github.com/Shopify/polaris.git reference/polaris
+#   git clone --depth 1 https://github.com/Shopify/Shopify-AI-Toolkit.git reference/shopify-toolkit
+#   git clone --depth 1 https://github.com/sasxdj-cmyk/shopify-skill.git reference/shopify-theme-skill
+/reference
+/skills

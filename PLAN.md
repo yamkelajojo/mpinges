@@ -284,7 +284,7 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - **Auth/RBAC:** login, register, logout, Spatie roles (`customer`, `supervisor`, `seller`, `developer`), server-side route gates.
 - **Payments:** Stripe Checkout session when keys exist; signed webhook handling; manual seller reconciliation for local development.
 - **Delivery:** adapter interface, `MockAdapter` status progression, `PepAdapter` placeholder, manual tracking update.
-- **Chat:** AES-256-GCM at rest, per-order thread, private-channel broadcast event.
+- **Chat:** AES-256-GCM at rest, per-order thread, private-channel broadcast event, Echo/Reverb client subscription, and channel authorization.
 - **Notifications:** in-app rows plus email on order status changes.
 - **Design:** Polaris 13.9.5 + semantic-token brand overrides, `#DA1884` applied subtly, Josefin Sans, no bold.
 
@@ -300,5 +300,5 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - True end-to-end chat encryption (currently at-rest encryption + TLS; E2E is optional per D7).
 - Polaris font-weight ≤400 override is token-level only; audit all components.
 - Full dispute workflow (refund/partial/reject actions beyond status/resolution fields).
-- Reverb client wiring (event is broadcast-ready; frontend Echo subscription is not yet installed).
+- Reverb runtime requires a running websocket server plus `REVERB_*` / `VITE_REVERB_*` keys; the client and private-channel auth are wired.
 - Playwright suite committed to the repo (the E2E run was an external verification script).

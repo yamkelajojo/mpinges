@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Card, Text, TextField, Button, Scrollable, BlockStack } from '@shopify/polaris';
 import { sendChat } from '@/lib/api';
+import { echo } from '@/lib/echo';
 
 // Per-order encrypted chat (D7/D19). Messages are encrypted server-side at rest.
 export function ChatPanel({ orderId, messages = [] }) {
@@ -22,6 +23,15 @@ export function ChatPanel({ orderId, messages = [] }) {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (!echo) return undefined;
+
+    const channel = echo.private(`orders.${orderId}`);
+    channel.listen('.chat.message', () => load());
+
+    return () => echo.leave(`orders.${orderId}`);
+  }, [orderId, load]);
 
   async function handleSend() {
     if (!body.trim()) return;

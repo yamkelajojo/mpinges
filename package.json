@@ -13,7 +13,9 @@
   "dependencies": {
     "@inertiajs/react": "^1.0.0",
     "@shopify/polaris": "^13.9.5",
+    "laravel-echo": "^2.6.3",
     "leaflet": "^1.9.0",
+    "pusher-js": "^8.6.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-leaflet": "^4.2.0",

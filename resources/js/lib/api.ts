@@ -67,6 +67,10 @@ export function openDispute(orderId: number, reason: string, note?: string) {
   });
 }
 
+export function markOrderPaid(orderId: number) {
+  return api(`/api/admin/orders/${orderId}/paid`, { method: 'POST', body: '{}' });
+}
+
 export function fulfillOrder(orderId: number) {
   return api(`/api/admin/orders/${orderId}/fulfill`, { method: 'POST', body: '{}' });
 }

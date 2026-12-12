@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Page, Card, Text, Button, Layout, BlockStack, Badge, Thumbnail } from '@shopify/polaris';
+import { router } from '@inertiajs/react';
 import { VariantPicker } from '@/Components/VariantPicker';
 import { ProductCard } from '@/Components/ProductCard';
 import { addToCart } from '@/lib/api';
@@ -32,7 +33,7 @@ export default function Product({ product, related = [] }) {
               onClick={() => {
                 if (variantId) {
                   add(variantId);
-                  addToCart(variantId);
+                  addToCart(variantId).then(() => router.reload({ only: ['cartCount'] }));
                 }
               }}
             >

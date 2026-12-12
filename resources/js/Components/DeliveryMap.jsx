@@ -1,4 +1,4 @@
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker } from 'react-leaflet';
 import { Link } from '@shopify/polaris';
 import { googleMapsUrl } from '@/lib/maps';
 
@@ -19,7 +19,7 @@ export function DeliveryMap({ lat, lng, address }) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="&copy; OpenStreetMap contributors"
       />
-      <Marker position={[lat, lng]} />
+      <CircleMarker center={[lat, lng]} radius={10} pathOptions={{ color: '#DA1884', fillOpacity: 0.7 }} />
     </MapContainer>
   );
 }

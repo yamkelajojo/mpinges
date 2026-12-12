@@ -1,5 +1,5 @@
 import { Card, Text, Button, Thumbnail, BlockStack, InlineStack, Badge } from '@shopify/polaris';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { addToCart } from '@/lib/api';
 import { useCart } from '@/store/cart';
 
@@ -31,7 +31,7 @@ export function ProductCard({ product, variant }) {
             disabled={variant.stock <= 0}
             onClick={() => {
               add(variant.id);
-              addToCart(variant.id);
+              addToCart(variant.id).then(() => router.reload({ only: ['cartCount'] }));
             }}
           >
             Add to cart

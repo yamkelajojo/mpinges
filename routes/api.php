@@ -38,3 +38,7 @@ Route::middleware(['auth:sanctum', 'role:seller|supervisor|developer'])->group(f
     Route::post('/admin/orders/{order}/fulfill', [AdminOrderController::class, 'fulfill'])->name('api.admin.fulfill');
     Route::post('/admin/orders/{order}/delivery', [AdminOrderController::class, 'updateDelivery'])->name('api.admin.delivery.update');
 });
+
+Route::middleware(['auth:sanctum', 'role:seller|developer'])->group(function () {
+    Route::post('/admin/orders/{order}/paid', [AdminOrderController::class, 'markPaid'])->name('api.admin.paid');
+});

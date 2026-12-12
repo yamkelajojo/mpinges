@@ -1,6 +1,6 @@
 # Mpinge's Fashion Boutique — Build Plan
 
-> **Status:** PLANNING (no code written yet).
+> **Status:** IMPLEMENTED MVP (storefront, cart, checkout, orders, delivery adapter, encrypted chat, disputes, notifications, role-scoped admin). See §18 for the implementation update.
 > **Method:** Matt Pocock `grill-me` / `grilling` interview — rounds of the *frontier*, each question with a recommended answer (`➡️`). The doc is updated live as decisions are settled.
 > **Reference material cloned into this repo:**
 > - `skills/mattpocock/` — Matt Pocock skills (incl. `grill-me`, `grilling`, `grill-with-docs`).
@@ -187,20 +187,20 @@ Extended boutique model:
 | **D20** | Admin (Seller) & Supervisor flows | **One Polaris admin, role-scoped nav**; Seller full; Supervisor limited to orders/delivery/chat (no payouts/settings/staff) | ✅ Round 4 |
 | **D21** | Disputes UX | **Per-order dispute → Seller resolves** (refund/partial/reject); Open→Review→Resolved; placeholder now | ✅ Round 4 |
 | **D22** | Notifications | **Email + in-app (Reverb)**, per-event, for order/payment/ship/deliver/chat/dispute | ✅ Round 4 |
-| **D23** | Testing strategy (tests-first) | **Test suite authored as source** (9 Pest backend + 4 Vitest frontend, mapped to §16); build to pass | ✅ Authored |
+| **D23** | Testing strategy (tests-first) | **Test suite authored as source** (9 Pest backend + 4 Vitest frontend, mapped to §16); build to pass | ✅ Green (backend 29 passed, frontend 8 passed) |
 
 ### Decisions Log
 - **Round 1 (settled):** D1 Zustand · D2 keep Polaris defaults (defer weight override) · D3 Breeze+Spatie+Sanctum · D4 Cashier single-merchant · D5 delivery adapter + MockAdapter (easy plug-in later) · D6 `#DA1884` subtle.
 - **Round 2 (settled):** D7 Reverb+AES at rest+TLS · D8 Leaflet+OSM+GMaps link · D9 SQLite+Redis (Postgres noted) · D10 Variant=size×color + JSON attrs · D11 other langs on-demand · D12 Supabase later, no connector now.
 - **Round 3 (settled):** D14 subtle motion layer (Polaris tokens) · D15 Shopify-like journey · D16 streamlined checkout + guest · D17 email/password (OTP later) · D18 status timeline + OSM map + PEP ref · D19 per-order chat + Message center.
 - **Round 4 (settled):** D20 one Polaris admin, role-scoped nav (Supervisor = orders/delivery/chat) · D21 per-order dispute → resolve (placeholder) · D22 email + in-app per-event notifications.
-- **Test suite authored:** 9 Pest backend feature tests + 4 Vitest frontend tests written from §16; frontend suite runs **green (8/8) in-sandbox** (npm). Backend Pest needs a PHP/Composer env (§17). Two bugs caught & fixed while writing tests: terminal-status guard in `nextStatus`/`MockAdapter.advance`, and OSM coordinate formatting in the maps test.
+- **Test suite implemented:** 9 Pest backend feature tests + 4 Vitest frontend tests from §16. Verified locally: **backend 29 passed (54 assertions)**, **frontend 8 passed (4 files)**. Two bugs caught & fixed while writing tests: terminal-status guard in `nextStatus`/`MockAdapter.advance`, and OSM coordinate formatting in the maps test.
 
 ---
 
 ## 14. Next step
 
-**Round 4 complete — UX frontier empty.** All user journeys (customer, auth, checkout, tracking, chat, admin/supervisor, disputes, notifications, motion) are settled across Rounds 1–4. Next: derive the **test suite** (tests-first, per instruction) from these flows, then build to pass.
+**Build phase underway.** All user journeys are settled across Rounds 1–4 and the test suite is green. The MVP now runs locally with the storefront, cart, guest/account checkout, order pipeline, mock delivery adapter, encrypted chat, disputes, notifications, and role-scoped admin. Remaining integration work is listed in §18.
 
 ---
 
@@ -226,7 +226,7 @@ Extended boutique model:
 
 **Out of scope / deferred:** PEP API integration (until availability known), true E2E chat encryption, weight-≤400 Polaris override, Supabase/Google-Docs connectors, C/C++/Python (on-demand only), full dispute workflow, **UX flows (being grilled in Round 3 before any tests/code)**.
 
-**Status:** Architecture **signed off**; **UX/user-flow grilling complete (Rounds 1–4)**; **test suite + scaffold authored as source** (D23). Next: build the features so the tests pass (tests-first). No feature code yet.
+**Status:** Architecture **signed off**; **UX/user-flow grilling complete (Rounds 1–4)**; **test suite green** (D23); **MVP feature code implemented**. Remaining integrations are tracked in §18.
 
 ---
 
@@ -259,7 +259,7 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - **Backend:** `php artisan test` (Pest) — needs PHP 8.2+, Composer, Packagist access.
 - **Frontend:** `npm test` (Vitest) — runs in any Node environment; **verified green (8/8) in this sandbox**.
 
-**Status:** scaffolding + the test suite are authored as source. The frontend suite passes now; the backend suite needs a PHP environment to execute (see §17). Feature endpoints are marked `->todo()` until the build phase implements them.
+**Status:** the scaffolding, feature endpoints, and test suite are implemented. Backend: `php artisan test` → 29 passed. Frontend: `npm run test:run` → 8 passed. Browser E2E verified storefront → cart → checkout → webhook → fulfilment, plus supervisor 403 on seller-only surfaces.
 
 **Gate:** no production code is "done" until its tests pass.
 
@@ -271,3 +271,34 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - It does **not** have **PHP/Composer** installed, and **Packagist (repo.packagist.org) is unreachable** from this sandbox.
 - Consequence: Laravel/PHP dependencies cannot be installed or executed here. The test suite and feature code are authored as **source** and must be installed/run in an environment with PHP + Composer + Packagist access (local machine / CI).
 - Frontend JS tooling (React/Inertia/Polaris) *could* install via npm here, but full Inertia dev needs the Laravel backend, so end-to-end runs also wait for a PHP-capable environment.
+
+---
+
+## 18. Implementation update
+
+### Done
+- **Runnable Laravel 11 app:** bootstrap, config, providers, storage, public entrypoint, Inertia root view, Vite manifest.
+- **Domain:** products/variants, carts/items, orders/items, deliveries, payments, encrypted chat messages, disputes, in-app notifications.
+- **Storefront:** home, shop, product detail, cart, guest/account checkout, confirmation, account orders, order detail with timeline/map/chat/disputes.
+- **Admin:** dashboard, role-scoped nav, orders, delivery, chat, catalog (product + first variant), payout/settings/staff placeholders.
+- **Auth/RBAC:** login, register, logout, Spatie roles (`customer`, `supervisor`, `seller`, `developer`), server-side route gates.
+- **Payments:** Stripe Checkout session when keys exist; signed webhook handling; manual seller reconciliation for local development.
+- **Delivery:** adapter interface, `MockAdapter` status progression, `PepAdapter` placeholder, manual tracking update.
+- **Chat:** AES-256-GCM at rest, per-order thread, private-channel broadcast event.
+- **Notifications:** in-app rows plus email on order status changes.
+- **Design:** Polaris 13.9.5 + semantic-token brand overrides, `#DA1884` applied subtly, Josefin Sans, no bold.
+
+### Verified
+- `php artisan test` → **29 passed (54 assertions)**.
+- `npm run test:run` → **8 passed (4 files)**.
+- `npm run build` → production bundle succeeds.
+- `php artisan migrate:fresh --seed` → all migrations + demo data.
+- Headless Chrome E2E → storefront, product, cart, checkout, Stripe webhook, seller fulfilment, supervisor 403 on catalog.
+
+### Still open
+- Real PEP/Pax API integration (blocked until API details are available).
+- True end-to-end chat encryption (currently at-rest encryption + TLS; E2E is optional per D7).
+- Polaris font-weight ≤400 override is token-level only; audit all components.
+- Full dispute workflow (refund/partial/reject actions beyond status/resolution fields).
+- Reverb client wiring (event is broadcast-ready; frontend Echo subscription is not yet installed).
+- Playwright suite committed to the repo (the E2E run was an external verification script).

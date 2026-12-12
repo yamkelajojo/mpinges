@@ -13,9 +13,10 @@ use Inertia\Response;
 
 class OrderController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         return Inertia::render('Admin/Orders', [
+            'role' => $request->user()->role,
             'orders' => Order::with(['customer:id,name', 'delivery', 'payment'])->latest()->paginate(25),
         ]);
     }
@@ -32,6 +33,16 @@ class OrderController extends Controller
         return Inertia::render('Admin/Chat', [
             'orders' => Order::withCount('chatMessages')->whereHas('chatMessages')->latest()->get(),
         ]);
+    }
+
+    // Local/manual payment reconciliation for the seller (Stripe webhooks do
+    // this automatically in production).
+    public function markPaid(Request $request, Order $order, \App\Services\OrderService $orders): JsonResponse
+    {
+        $this->authorize('fulfill', $order);
+        $orders->markPaid($order);
+
+        return response()->json(['order' => $order->fresh()]);
     }
 
     // Seller/Supervisor fulfilment: move order to processing and create the

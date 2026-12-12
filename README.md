@@ -1,32 +1,52 @@
 # Mpinge's Fashion Boutique
 
-Online clothing boutique (mostly women's, all types) — Laravel (backend) + React/Inertia (frontend) built on **Shopify Polaris** UI, with encrypted per-order chat, Stripe payments, and a PEP/Pax delivery adapter.
+Online clothing boutique (mostly women's, all types) — Laravel 11 + React/Inertia on Shopify **Polaris 13**, with encrypted per-order chat, Stripe Checkout/webhooks, and a PEP/Pax delivery adapter.
 
-> **Planning & decisions live in [`PLAN.md`](./PLAN.md)** — it holds the full architecture, the 4 roles, the data model, the design system, the UX flows, and the complete test plan.
+> **Planning & decisions live in [`PLAN.md`](./PLAN.md)** — architecture, 4 roles, data model, design system, UX flows, test strategy, and the implementation update (§18).
 
 ## Stack
-- **Backend:** Laravel 11, Breeze + Spatie Permission + Sanctum, Redis, Reverb, Cashier (Stripe), SQLite.
-- **Frontend:** React + Inertia.js, persistent layouts, Zustand, Shopify Polaris (no custom components), Josefin Sans.
-- **UX:** grind-me'd in `PLAN.md` (Rounds 1–4). Tests-first.
+- **Backend:** Laravel 11, Sanctum, Spatie Permission, Inertia, Cashier/Stripe, Reverb-ready broadcasting, SQLite (Redis optional for production).
+- **Frontend:** React + Inertia, persistent layouts, Zustand, Shopify Polaris 13.9.5, Josefin Sans.
+- **Testing:** Pest (backend), Vitest + React Testing Library (frontend).
 
-## Quickstart (requires PHP + Composer + Node)
+## Quickstart
+Requires PHP 8.2+, Composer, Node 20+.
+
 ```bash
 composer install
-cp .env.example .env && php artisan key:generate
+cp .env.example .env
+php artisan key:generate
 npm install
-php artisan migrate --seed        # seeds the 4 roles
-php artisan test                  # Pest backend suite
-npm test                          # Vitest frontend suite (runs green in Node-only envs too)
+php artisan migrate --seed
+php artisan serve
+npm run dev
+```
+
+Open http://localhost:8000.
+
+### Demo accounts (seeded)
+All use password `password`:
+- `seller@mpinge.test` — owner, full admin
+- `supervisor@mpinge.test` — orders/delivery/chat only
+- `developer@mpinge.test` — full admin
+- `customer@mpinge.test` — customer
+
+## Tests
+```bash
+php artisan test       # 29 passed
+npm run test:run       # 8 passed
+npm run build          # production bundle
 ```
 
 ## Layout
-- `app/Models`, `app/Services/**` — domain + delivery/encryption/maps services.
-- `database/migrations|factories|seeders` — schema & test data.
-- `routes/web.php`, `routes/api.php` — storefront + API contracts.
-- `tests/Feature/**` — Pest feature tests (mapped to `PLAN.md` §16).
-- `resources/js/**` — Inertia app, Zustand store, lib helpers, Vitest tests.
-- `reference/`, `skills/` — cloned Shopify/Polaris/Matt-Pocock references for close use (gitignored).
+- `app/Models`, `app/Services/**` — domain, delivery, encryption, maps.
+- `app/Http/Controllers/**` — storefront, account, admin, auth, webhooks.
+- `database/migrations|factories|seeders` — schema, demo data, 4 roles.
+- `routes/web.php`, `routes/api.php` — Inertia + JSON contracts.
+- `tests/Feature/**`, `resources/js/tests/**` — Pest and Vitest suites.
+- `resources/js/**` — Inertia app, Polaris pages/components, Zustand store.
 
-## Notes
-- The sandbox that authored this repo cannot run PHP/Laravel (no PHP/Composer, Packagist blocked), so backend tests are written but executed in a PHP environment. The frontend Vitest suite runs green in any Node env.
-- PEP/Pax delivery uses an **adapter** (`MockAdapter` now, `PepAdapter` pluggable later) — see `config/delivery.php`.
+## Integrations
+- **Stripe:** set `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`. Without keys, checkout creates a pending order and the seller can reconcile manually.
+- **Delivery:** `DELIVERY_ADAPTER=mock` today; `PepAdapter` is the pluggable placeholder.
+- **Realtime:** `ChatMessageSent` implements `ShouldBroadcast`; `REVERB_*` env values configure the private order channel.

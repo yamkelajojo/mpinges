@@ -14,9 +14,10 @@ export function VariantPicker({ variants, value, onChange }) {
         Size &amp; color
       </Text>
       <ChoiceList
-        title=""
+        title="Size and colour"
+        titleHidden
         selected={value ? [String(value)] : []}
-        options={options}
+        choices={options}
         onChange={(vals) => onChange(Number(vals[0]))}
         allowMultiple={false}
       />

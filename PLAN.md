@@ -282,7 +282,7 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - **Runnable Laravel 11 app:** bootstrap, config, providers, storage, public entrypoint, Inertia root view, Vite manifest.
 - **Domain:** products/variants, carts/items, orders/items, deliveries, payments, encrypted chat messages, disputes, in-app notifications.
 - **Storefront:** home, shop, product detail, cart, guest/account checkout, confirmation, account orders, order detail with timeline/map/chat/disputes.
-- **Admin:** dashboard, role-scoped nav, orders, delivery, chat, disputes (refund/partial/reject), catalog (product + first variant), payout/settings/staff placeholders.
+- **Admin:** dashboard, role-scoped nav, orders, delivery, chat, disputes (refund/partial/reject), catalog (full product editor, variant CRUD, image URLs, archive), payout/settings/staff placeholders.
 - **Auth/RBAC:** login, register, logout, Spatie roles (`customer`, `supervisor`, `seller`, `developer`), server-side route gates.
 - **Payments:** Stripe Checkout when keys + SDK exist; signed webhook handling; a local mock gateway that completes checkout and refunds without credentials; `STRIPE_MOCK` override.
 - **Delivery:** adapter interface, `MockAdapter` status progression, `PepAdapter` placeholder, manual tracking update. PEP/Pax is out of scope by product decision.
@@ -293,14 +293,15 @@ Per your instruction, implementation is **tests-first**: UX flows are now settle
 - **Design:** Polaris 13.9.5 + semantic-token brand overrides, `#DA1884` applied subtly, Josefin Sans, no bold.
 
 ### Verified
-- `php artisan test` → **47 passed (120 assertions)**.
-- `npm run test:run` → **10 passed (5 files)**.
+- `php artisan test` → **55 passed (151 assertions)**.
+- `npm run test:run` → **12 passed (6 files)**.
 - `npm run build` → production bundle succeeds.
 - `php artisan migrate:fresh --seed` → all migrations + demo data.
-- Headless Chrome E2E → storefront, mock checkout (paid), geocoded delivery, customer dispute, seller full refund, supervisor read-only disputes.
+- Headless Chrome E2E → storefront, mock checkout (paid), geocoded delivery, customer dispute, seller full refund, supervisor read-only disputes, catalog edit + variant add + archive modal.
 
 ### Still open
 - Real Stripe and Reverb credentials/servers for production; the mock gateway and polling fallback cover local development.
+- Redis speed layer (D9) is configured in the plan but not running locally: no phpredis extension, no predis package, and no Redis server. The app runs on database/log drivers.
 - True end-to-end chat encryption (currently at-rest encryption + TLS; E2E is optional per D7).
 - Polaris font-weight ≤400 override is token-level only; audit all components.
 - Playwright suite committed to the repo (the E2E runs were external verification scripts).

@@ -8,6 +8,7 @@ import { useCart } from '@/store/cart';
 
 export default function Product({ product, related = [] }) {
   const [variantId, setVariantId] = useState(product.variants?.[0]?.id ?? null);
+  const [added, setAdded] = useState(false);
   const add = useCart((s) => s.add);
   const variant = product.variants?.find((v) => v.id === variantId);
 
@@ -33,11 +34,15 @@ export default function Product({ product, related = [] }) {
               onClick={() => {
                 if (variantId) {
                   add(variantId);
-                  addToCart(variantId).then(() => router.reload({ only: ['cartCount'] }));
+                  addToCart(variantId).then(() => {
+                    setAdded(true);
+                    setTimeout(() => setAdded(false), 1400);
+                    router.reload({ only: ['cartCount'] });
+                  });
                 }
               }}
             >
-              Add to cart
+              {added ? 'Added to cart' : 'Add to cart'}
             </Button>
           </BlockStack>
         </Card>

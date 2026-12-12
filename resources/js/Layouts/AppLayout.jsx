@@ -1,6 +1,7 @@
 import en from '@shopify/polaris/locales/en.json';
 import { AppProvider, Frame, TopBar, Text, Button, Box } from '@shopify/polaris';
 import { Link, router, usePage } from '@inertiajs/react';
+import { PageTransition } from '@/Components/PageTransition';
 
 // Persistent layout (D15) — wraps every storefront page so the header and
 // scroll position persist across Inertia navigations.
@@ -31,7 +32,9 @@ export function AppLayout({ children }) {
             }
             secondaryMenu={
               <Link href="/cart">
-                <Button>Cart ({cartCount})</Button>
+                <span key={cartCount} className="mp-cart-feedback">
+                  <Button>Cart ({cartCount})</Button>
+                </span>
               </Link>
             }
             userMenu={
@@ -57,7 +60,9 @@ export function AppLayout({ children }) {
           />
         }
       >
-        <Box padding="400">{children}</Box>
+        <Box padding="400">
+          <PageTransition>{children}</PageTransition>
+        </Box>
       </Frame>
     </AppProvider>
   );

@@ -13,10 +13,12 @@ export default function Cart({ cart }) {
             <Text as="p">Your cart is empty.</Text>
           ) : (
             <List>
-              {items.map((i) => (
+              {items.map((i, index) => (
                 <List.Item key={i.id}>
-                  {i.variant?.product?.title} ({i.variant?.size} / {i.variant?.color_name}) &times;{' '}
-                  {i.quantity} &mdash; R {(i.quantity * Number(i.unit_price)).toFixed(2)}
+                  <span className="mp-list-row" style={{ animationDelay: `${Math.min(index * 40, 200)}ms` }}>
+                    {i.variant?.product?.title} ({i.variant?.size} / {i.variant?.color_name}) &times;{' '}
+                    {i.quantity} &mdash; R {(i.quantity * Number(i.unit_price)).toFixed(2)}
+                  </span>
                 </List.Item>
               ))}
             </List>

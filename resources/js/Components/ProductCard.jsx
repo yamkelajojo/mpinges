@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Card, Text, Button, Thumbnail, BlockStack, InlineStack, Badge } from '@shopify/polaris';
 import { Link, router } from '@inertiajs/react';
 import { addToCart } from '@/lib/api';
@@ -7,6 +8,7 @@ import { useCart } from '@/store/cart';
 // instant UI + server for persistence).
 export function ProductCard({ product, variant }) {
   const add = useCart((s) => s.add);
+  const [added, setAdded] = useState(false);
 
   if (!variant) {
     return null;
@@ -31,10 +33,14 @@ export function ProductCard({ product, variant }) {
             disabled={variant.stock <= 0}
             onClick={() => {
               add(variant.id);
-              addToCart(variant.id).then(() => router.reload({ only: ['cartCount'] }));
+              addToCart(variant.id).then(() => {
+                setAdded(true);
+                setTimeout(() => setAdded(false), 1400);
+                router.reload({ only: ['cartCount'] });
+              });
             }}
           >
-            Add to cart
+            {added ? 'Added to cart' : 'Add to cart'}
           </Button>
         </InlineStack>
       </BlockStack>

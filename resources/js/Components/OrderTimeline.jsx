@@ -10,20 +10,25 @@ const ORDER_STATUSES = [
   'cancelled',
 ];
 
-// Order status timeline (D18). Uses Polaris Badges; the current step and all
-// prior steps are highlighted.
+// Order status timeline (D18). The current step gets the one authored loop in
+// the product; prior steps settle in with a capped stagger.
 export function OrderTimeline({ status }) {
   const idx = ORDER_STATUSES.indexOf(status);
 
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {ORDER_STATUSES.map((s, i) => (
-        <Badge
+        <span
           key={s}
-          tone={s === 'cancelled' && status === s ? 'critical' : i <= idx ? 'success' : 'new'}
+          className={`mp-timeline-badge${s === status ? ' mp-timeline-current' : ''}`}
+          style={{ animationDelay: `${Math.min(i * 35, 210)}ms` }}
         >
-          {s.replace(/_/g, ' ')}
-        </Badge>
+          <Badge
+            tone={s === 'cancelled' && status === s ? 'critical' : i <= idx ? 'success' : 'new'}
+          >
+            {s.replace(/_/g, ' ')}
+          </Badge>
+        </span>
       ))}
     </div>
   );

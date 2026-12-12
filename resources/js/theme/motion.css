@@ -1,0 +1,206 @@
+:root {
+  /* One motion language for the boutique (D14). */
+  --mp-motion-instant: 120ms;
+  --mp-motion-fast: 180ms;
+  --mp-motion-base: 260ms;
+  --mp-motion-slow: 420ms;
+  --mp-ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --mp-ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --mp-ease-settle: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mp-motion-instant: 1ms;
+    --mp-motion-fast: 1ms;
+    --mp-motion-base: 1ms;
+    --mp-motion-slow: 1ms;
+  }
+}
+
+/* Inertia continuity: the persistent shell stays put; only the page body
+   arrives. Content is visible by default, so a failed script never hides it. */
+.mp-page-body {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-page-body {
+    animation: mp-page-arrive var(--mp-motion-base) var(--mp-ease-arrive) both;
+  }
+}
+
+@keyframes mp-page-arrive {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+/* Cart feedback: a short pop when the server count changes. */
+.mp-cart-feedback {
+  display: inline-block;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-cart-feedback {
+    animation: mp-cart-pop var(--mp-motion-fast) var(--mp-ease-arrive);
+  }
+}
+
+@keyframes mp-cart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Order timeline: stagger the badges, then let the current step breathe.
+   The ring is the one authored loop in the product, and it stops entirely
+   for reduced motion. */
+.mp-timeline-badge {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-timeline-badge {
+    animation: mp-badge-settle var(--mp-motion-base) var(--mp-ease-arrive) both;
+  }
+
+  .mp-timeline-current {
+    position: relative;
+  }
+
+  .mp-timeline-current::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border: 1px solid var(--mpinge-brand);
+    border-radius: 999px;
+    animation: mp-current-breathe 2.8s var(--mp-ease-settle) infinite;
+    pointer-events: none;
+  }
+}
+
+@keyframes mp-badge-settle {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mp-current-breathe {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.04);
+  }
+}
+
+/* Chat: new messages settle in from the thread, not from nowhere. */
+.mp-chat-message {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-chat-message {
+    animation: mp-message-in var(--mp-motion-fast) var(--mp-ease-arrive) both;
+  }
+}
+
+@keyframes mp-message-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Cart rows and general list feedback. */
+.mp-list-row {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-list-row {
+    animation: mp-row-in var(--mp-motion-fast) var(--mp-ease-arrive) both;
+  }
+}
+
+@keyframes mp-row-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Control feedback: short, tactile, never a wait. */
+a {
+  transition: color var(--mp-motion-fast) var(--mp-ease-settle);
+}
+
+.Polaris-Button {
+  transition:
+    transform var(--mp-motion-instant) var(--mp-ease-settle),
+    background-color var(--mp-motion-fast) var(--mp-ease-settle),
+    box-shadow var(--mp-motion-fast) var(--mp-ease-settle);
+}
+
+.Polaris-Button:active {
+  transform: scale(0.985);
+}
+
+/* Browser surfaces belong to the design too. */
+::selection {
+  background: var(--mpinge-brand-subtle);
+  color: var(--mpinge-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mpinge-brand);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-color: rgba(218, 24, 132, 0.45) transparent;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(218, 24, 132, 0.35);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}

@@ -51,9 +51,15 @@ export function ChatPanel({ orderId, messages = [] }) {
         <Scrollable shadow style={{ maxHeight: 200 }}>
           {list.length === 0 && <Text as="p">No messages yet.</Text>}
           {list.map((m, i) => (
-            <Text key={m.id ?? i} as="p">
-              <strong>{m.sender ?? 'You'}:</strong> {m.body}
-            </Text>
+            <div
+              key={m.id ?? i}
+              className="mp-chat-message"
+              style={{ animationDelay: `${Math.min(i * 30, 180)}ms` }}
+            >
+              <Text as="p">
+                <strong>{m.sender ?? 'You'}:</strong> {m.body}
+              </Text>
+            </div>
           ))}
         </Scrollable>
         <TextField

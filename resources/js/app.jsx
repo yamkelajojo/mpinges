@@ -1,4 +1,5 @@
 import './theme/brand.css';
+import './theme/motion.css';
 import '@shopify/polaris/build/esm/styles.css';
 import 'leaflet/dist/leaflet.css';
 import { createInertiaApp } from '@inertiajs/react';

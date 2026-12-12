@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&display=swap');
+
+:root {
+  /* Brand token (D6): #DA1884 applied subtly */
+  --mpinge-brand: #da1884;
+  --mpinge-brand-dark: #8f0f58;
+  --mpinge-brand-subtle: rgba(218, 24, 132, 0.12);
+  --mpinge-ink: #241a20;
+  --mpinge-paper: #fffafd;
+
+  /* Shopify/Polaris semantic token overrides (D2): keep light, no bold.
+     Neutralizing the bold token honors the "no bold text" preference while
+     still using Polaris components. */
+  --p-font-weight-regular: 300;
+  --p-font-weight-medium: 400;
+  --p-font-weight-semibold: 400;
+  --p-font-weight-bold: 400;
+  --p-color-text: var(--mpinge-ink);
+  --p-color-bg: var(--mpinge-paper);
+  --p-color-bg-surface: #ffffff;
+  --p-color-bg-fill-brand: var(--mpinge-brand);
+  --p-color-text-brand: var(--mpinge-brand-dark);
+}
+
+* {
+  font-weight: 300;
+}
+
+body {
+  margin: 0;
+  background: var(--mpinge-paper);
+  color: var(--mpinge-ink);
+  font-family: 'Josefin Sans', 'ALTA', sans-serif;
+}
+
+a {
+  color: var(--mpinge-brand-dark);
+}
+
+.Polaris-Frame {
+  background: var(--mpinge-paper);
+}
+
+.Polaris-TopBar {
+  background: rgba(255, 250, 253, 0.96);
+  border-bottom: 1px solid rgba(218, 24, 132, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.Polaris-Button--variantPrimary {
+  background: var(--mpinge-brand);
+  border-color: var(--mpinge-brand);
+}
+
+.Polaris-Button--variantPrimary:hover {
+  background: var(--mpinge-brand-dark);
+  border-color: var(--mpinge-brand-dark);
+}
+
+.Polaris-Badge--toneSuccess {
+  background: var(--mpinge-brand-subtle);
+  color: var(--mpinge-brand-dark);
+}
